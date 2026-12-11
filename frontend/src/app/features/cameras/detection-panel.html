@@ -1,0 +1,55 @@
+<section class="panel" aria-labelledby="detection-title">
+  <header class="detection-header">
+    <div>
+      <h2 id="detection-title">Detección de personas</h2>
+      <p role="status">{{ label() }}</p>
+    </div>
+    @if (monitor.settings(); as settings) {
+      <mat-slide-toggle [checked]="settings.enabled" [disabled]="monitor.pending()"
+        (toggleChange)="monitor.update({ enabled: !settings.enabled })">Activar IA</mat-slide-toggle>
+    }
+  </header>
+
+  @if (monitor.settings(); as settings) {
+    <div class="controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Umbral de confianza (%)</mat-label>
+        <input matInput type="number" min="5" max="95" step="1" [value]="settings.confidence * 100 | number:'1.0-0'"
+          [disabled]="monitor.pending()" (change)="saveConfidence($event, settings.confidence)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Resolución de inferencia</mat-label>
+        <mat-select [value]="settings.image_size" [disabled]="monitor.pending()"
+          (selectionChange)="monitor.update({ image_size: $event.value })">
+          @for (size of imageSizes; track size) { <mat-option [value]="size">{{ size }} px</mat-option> }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  }
+
+  <dl class="metrics">
+    <div><dt>Personas visibles</dt><dd>{{ readings()?.visible_count ?? '—' }}</dd></div>
+    <div><dt>Confianza máxima</dt><dd>{{ (maxConfidence() | percent:'1.0-1') ?? '—' }}</dd></div>
+    <div><dt>FPS de inferencia</dt><dd>{{ (readings()?.inference_fps | number:'1.0-1') ?? '—' }}</dd></div>
+    <div><dt>Tiempo por fotograma</dt><dd>
+      @if (readings()?.processing_ms == null) { — }
+      @else { {{ readings()?.processing_ms | number:'1.0-1' }} ms }
+    </dd></div>
+    <div><dt>Dispositivo</dt><dd>
+      @switch (readings()?.device) {
+        @case ('cuda') { GPU (CUDA) }
+        @case ('cpu') { CPU }
+        @default { — }
+      }
+    </dd></div>
+    <div><dt>Último fotograma procesado</dt><dd>
+      {{ (readings()?.detected_at | date:'dd/MM/yyyy HH:mm:ss') ?? '—' }}
+    </dd></div>
+  </dl>
+  @if (monitor.status()?.error; as error) {
+    <p class="error" role="alert">{{ error }}</p>
+    <button mat-stroked-button type="button" [disabled]="monitor.pending()"
+      (click)="monitor.update({})">Reintentar detección</button>
+  }
+  @if (monitor.error(); as error) { <p class="error" role="alert">{{ error }}</p> }
+</section>

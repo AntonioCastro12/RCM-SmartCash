@@ -1,0 +1,106 @@
+<header class="page-heading">
+  <h1>Cámaras</h1>
+  <p>Configura la fuente de video y comprueba la señal recibida.</p>
+</header>
+
+<div class="camera-grid">
+  <section class="panel video-panel" aria-labelledby="preview-title">
+    <header class="video-heading">
+      <h2 id="preview-title">Vista en vivo</h2>
+      <span class="status" role="status" [class.online]="status()?.state === 'connected'"
+        [class.reconnecting]="status()?.state === 'reconnecting'">{{ stateLabel() }}</span>
+    </header>
+
+    <mat-button-toggle-group aria-label="Vista de video" [value]="videoView()" (change)="changeView($event.value)">
+      <mat-button-toggle value="original">Original</mat-button-toggle>
+      <mat-button-toggle value="processed" [disabled]="!detection.settings()?.enabled">Procesado</mat-button-toggle>
+      <mat-button-toggle value="hands" [disabled]="!hands.status()?.settings?.enabled">Manos</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <div class="viewport">
+      @if (status()?.state === 'connected' && !previewFailed() &&
+        (hands.visible() ? hands.status()?.state === 'running' : (!detection.processed() || detection.status()?.state === 'running'))) {
+        <img [src]="streamUrl()" [alt]="hands.visible() ? 'Video con detección de manos' : detection.processed()
+          ? 'Video con recuadros de detección' : 'Video original de la cámara'"
+          [class.selectable]="selectable()" (click)="selectFromVideo($event)" (error)="retryPreview()" />
+      } @else {
+        <p>
+          @if (status()?.state === 'connected' && hands.visible() && hands.status()?.state !== 'running') {
+            {{ hands.status()?.state === 'error' ? 'La detección de manos no está disponible.' : 'Esperando video procesado por MediaPipe…' }}
+          }
+          @else if (status()?.state === 'connected' && detection.processed() && detection.status()?.state === 'error') {
+            La detección no está disponible. Selecciona Original para ver la cámara.
+          }
+          @else if (status()?.state === 'connected' && detection.processed() && detection.status()?.state !== 'running') {
+            Esperando el primer fotograma procesado…
+          }
+          @else if (status()?.state === 'connected') { Restableciendo la vista en vivo… }
+          @else if (status()?.state === 'connecting') { Esperando el primer fotograma… }
+          @else if (status()?.state === 'reconnecting') { Reintentando la conexión… }
+          @else if (apiUnavailable()) { Comprueba que FastAPI esté en ejecución. }
+          @else { La vista se activa cuando llega la señal de video. }
+        </p>
+      }
+    </div>
+    @if (hands.visible() && hands.status()?.state === 'running') {
+      <p class="selection-hint">Vista de manos · {{ (hands.status()?.fps | number:'1.0-1') ?? '—' }} FPS</p>
+    }
+    @if (selectable() && selectionHint()) { <p class="selection-hint" role="status">{{ selectionHint() }}</p> }
+
+    <dl class="readings">
+      <div><dt>Fuente</dt><dd>{{ sourceLabel() }}</dd></div>
+      <div><dt>Resolución</dt><dd>
+        @if (status()?.resolution; as resolution) { {{ resolution.width }} × {{ resolution.height }} }
+        @else { — }
+      </dd></div>
+      <div><dt>FPS de captura</dt><dd>
+        @if (status()?.fps; as fps) { {{ fps | number:'1.0-1' }} }
+        @else { — }
+      </dd></div>
+    </dl>
+    @if (status()?.error; as error) { <p class="error" role="alert">{{ error }}</p> }
+  </section>
+
+  <section class="panel source-panel" aria-labelledby="source-title">
+    <h2 id="source-title">Fuente de video</h2>
+    <form (submit)="$event.preventDefault(); connect()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo de cámara</mat-label>
+        <mat-select [value]="kind()" (selectionChange)="changeKind($event.value)">
+          <mat-option value="usb">USB</mat-option>
+          <mat-option value="http">HTTP / HTTPS</mat-option>
+          <mat-option value="rtsp">RTSP</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (kind() === 'usb') {
+        <mat-form-field appearance="outline">
+          <mat-label>Índice USB</mat-label>
+          <input matInput type="number" min="0" step="1" [formControl]="usbIndex"
+            (input)="inputError.set('')" />
+          <mat-hint>Empieza con 0 para la primera cámara.</mat-hint>
+        </mat-form-field>
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>URL de video</mat-label>
+          <input matInput type="url" [formControl]="url" (input)="inputError.set('')"
+            autocomplete="off" spellcheck="false" />
+          @if (kind() === 'http') { <mat-hint>IP Webcam usa habitualmente el sufijo /video.</mat-hint> }
+          @else { <mat-hint>Incluye la ruta RTSP del dispositivo.</mat-hint> }
+        </mat-form-field>
+      }
+
+      @if (inputError()) { <p class="error" role="alert">{{ inputError() }}</p> }
+      @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+      <div class="actions">
+        <button mat-flat-button [disabled]="pending()" type="submit">Conectar</button>
+        <button mat-stroked-button [disabled]="pending() || !status() || status()?.state === 'disconnected'"
+          type="button" (click)="disconnect()">Desconectar</button>
+      </div>
+    </form>
+  </section>
+</div>
+<app-detection-panel [cameraConnected]="status()?.state === 'connected'" />
+<app-tracking-panel />
+<app-hands-panel />
+<app-cash-camera />

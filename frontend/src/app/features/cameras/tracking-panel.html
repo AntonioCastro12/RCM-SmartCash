@@ -1,0 +1,97 @@
+<section class="panel" aria-labelledby="tracking-title">
+  <header>
+    <div>
+      <h2 id="tracking-title">Seguimiento de personas</h2>
+      <p class="tracking-state" role="status">
+        @switch (tracking.status()?.state) {
+          @case ('running') { En seguimiento }
+          @case ('waiting_video') { Esperando video con IA activa }
+          @case ('disabled') { Desactivado }
+          @case ('error') { Error de seguimiento }
+          @default { {{ tracking.unavailable() ? 'Sin conexión con el seguimiento' : 'Consultando seguimiento' }} }
+        }
+      </p>
+    </div>
+    @if (tracking.status(); as status) {
+      <mat-slide-toggle [checked]="status.settings.enabled" [disabled]="tracking.pending()"
+        (toggleChange)="toggle(!status.settings.enabled)">Activar seguimiento</mat-slide-toggle>
+    }
+  </header>
+
+  @if (tracking.status(); as status) {
+    <div class="controls">
+      <mat-form-field appearance="outline">
+        <mat-label>Tiempo de recuperación (s)</mat-label>
+        <input matInput type="number" min="0.2" max="10" step="0.1" [value]="status.settings.recovery_seconds"
+          [disabled]="tracking.pending()" (change)="changeRecovery($event, status.settings.recovery_seconds)" />
+      </mat-form-field>
+      <mat-slide-toggle [checked]="status.settings.show_trails" [disabled]="tracking.pending()"
+        (toggleChange)="tracking.update({ show_trails: !status.settings.show_trails })">Mostrar trayectorias</mat-slide-toggle>
+      <button mat-stroked-button type="button" [disabled]="tracking.pending() || !status.settings.enabled"
+        (click)="tracking.reset()">Reiniciar seguimiento</button>
+    </div>
+
+    <dl class="tracking-metrics">
+      <div><dt>Personas activas</dt><dd>{{ status.active_count ?? '—' }}</dd></div>
+      <div><dt>Trayectorias perdidas</dt><dd>{{ status.lost_count ?? '—' }}</dd></div>
+      <div><dt>FPS de seguimiento</dt><dd>{{ (status.tracking_fps | number:'1.0-1') ?? '—' }}</dd></div>
+      <div><dt>YOLO + ByteTrack</dt><dd>
+        @if (status.processing_ms !== null) { {{ status.processing_ms | number:'1.0-1' }} ms }
+        @else { — }
+      </dd></div>
+      <div><dt>Dispositivo de inferencia</dt><dd>
+        {{ status.device === 'cuda' ? 'GPU (CUDA)' : status.device === 'cpu' ? 'CPU' : '—' }}
+      </dd></div>
+    </dl>
+
+    @if (status.error) { <p class="error" role="alert">{{ status.error }}</p> }
+
+    <div class="tracking-details">
+      <section>
+        <h3>Personas activas</h3>
+        <ul class="people">
+          @for (track of tracking.active(); track track.track_id) {
+            <li>
+              <div>
+                <strong>ID {{ track.track_id }}</strong>
+                <span>{{ track.confidence | percent:'1.0-0' }} · {{ track.visible_seconds | number:'1.0-1' }} s visibles</span>
+              </div>
+              <button mat-stroked-button type="button" [disabled]="tracking.pending() || track.is_selected_employee"
+                [attr.aria-label]="'Seleccionar persona ' + track.track_id"
+                (click)="tracking.select(track)">{{ track.is_selected_employee ? 'Seleccionado' : 'Seleccionar' }}</button>
+            </li>
+          } @empty { <li class="empty">No hay personas activas.</li> }
+        </ul>
+      </section>
+      <section>
+        <h3>Empleado seleccionado</h3>
+        <div aria-live="polite">
+          @if (status.employee; as employee) {
+            <strong>ID {{ employee.track_id }}</strong>
+            @switch (employee.tracking_status) {
+              @case ('active') { <p>Visible · {{ employee.visible_seconds | number:'1.0-1' }} s visibles</p> }
+              @case ('lost') { <p>Fuera de vista. Esperando que se recupere la trayectoria.</p> }
+              @case ('ended') { <p>Trayectoria finalizada. Selecciona de nuevo al empleado.</p> }
+            }
+          } @else {
+            <p>Selecciona al empleado en el video procesado o en la lista.</p>
+          }
+        </div>
+        @if (status.employee) {
+          <button mat-button type="button" [disabled]="tracking.pending()"
+            (click)="tracking.deselect()">Cancelar selección</button>
+        }
+      </section>
+      <section>
+        <h3>Eventos recientes</h3>
+        <ul class="events">
+          @for (event of recent(); track event.event_id) {
+            <li><time [attr.datetime]="event.timestamp">{{ event.timestamp | date:'HH:mm:ss' }}</time>
+              <span>{{ labels[event.event_type] }} · ID {{ event.track_id }}</span></li>
+          } @empty { <li class="empty">Sin eventos.</li> }
+        </ul>
+      </section>
+    </div>
+  }
+  @if (tracking.error(); as error) { <p class="error" role="alert">{{ error }}</p> }
+</section>

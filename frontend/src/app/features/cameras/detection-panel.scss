@@ -1,0 +1,21 @@
+.detection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.detection-header p { margin-top: 4px; font-size: 0.9rem; }
+.controls, .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr));
+  gap: 10px;
+}
+.controls { max-width: 600px; }
+.metrics { margin: 0; }
+.metrics div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+dt { font-size: 0.8rem; color: var(--muted); }
+dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.panel .error { margin-top: 14px; color: var(--danger); }
+button { margin-top: 8px; }

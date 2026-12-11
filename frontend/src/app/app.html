@@ -1,0 +1,30 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    class="sidebar"
+    id="nav-panel"
+    [mode]="compact() ? 'over' : 'side'"
+    [opened]="!compact() || menuOpen()"
+    (closed)="menuOpen.set(false)"
+  >
+    <a class="brand" routerLink="/dashboard" (click)="menuOpen.set(false)">
+      <span class="mark" aria-hidden="true">R</span>
+      <span>RCM <strong>SmartCash</strong></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="selected" ariaCurrentWhenActive="page"
+          (click)="menuOpen.set(false)">{{ link.label }}</a>
+      }
+    </nav>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <header class="topbar">
+      @if (compact()) {
+        <button mat-button type="button" aria-controls="nav-panel" [attr.aria-expanded]="menuOpen()"
+          (click)="toggleMenu()">Menú</button>
+      }
+      <span>Panel de administración</span>
+    </header>
+    <main class="content"><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

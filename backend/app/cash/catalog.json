@@ -1,0 +1,433 @@
+[
+  {
+    "id": "banknote_20",
+    "name": "Billete de 20 pesos",
+    "cents": 2000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          120,
+          65
+        ],
+        "front": "Bicentenario de la Independencia",
+        "back": "Manglar y cocodrilo"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          120,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "banknote_50",
+    "name": "Billete de 50 pesos",
+    "cents": 5000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          125,
+          65
+        ],
+        "front": "México-Tenochtitlan",
+        "back": "Ajolote y Xochimilco"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          127,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "banknote_100",
+    "name": "Billete de 100 pesos",
+    "cents": 10000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          132,
+          65
+        ],
+        "front": "Sor Juana Inés de la Cruz",
+        "back": "Mariposa monarca"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          134,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "banknote_200",
+    "name": "Billete de 200 pesos",
+    "cents": 20000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          139,
+          65
+        ],
+        "front": "Hidalgo y Morelos",
+        "back": "Águila real y desierto"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          141,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "banknote_500",
+    "name": "Billete de 500 pesos",
+    "cents": 50000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          146,
+          65
+        ],
+        "front": "Benito Juárez",
+        "back": "Ballena gris"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          148,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "banknote_1000",
+    "name": "Billete de 1000 pesos",
+    "cents": 100000,
+    "kind": "banknote",
+    "family": "G",
+    "variants": [
+      {
+        "family": "G",
+        "dimensions_mm": [
+          159,
+          65
+        ],
+        "front": "Madero, Carranza y Serdán",
+        "back": "Jaguar y selva"
+      },
+      {
+        "family": "F",
+        "dimensions_mm": [
+          155,
+          66
+        ],
+        "front": "Diseño de la familia F",
+        "back": "Consultar familia F"
+      }
+    ],
+    "visual": "Formato rectangular; motivos y tipografía según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "dimensions_source": "https://www.banxico.org.mx/billetes-y-monedas/caracteristicas-billetes-mo.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_005",
+    "name": "Moneda de 5 centavos",
+    "cents": 5,
+    "kind": "coin",
+    "family": "C",
+    "variants": [
+      {
+        "family": "C",
+        "dimensions_mm": [
+          15.5
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 5, símbolo de centavos y rayos solares"
+      }
+    ],
+    "visual": "Disco con relieve y símbolo de centavos según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/5-centavo-coin-circulation-ba.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_010",
+    "name": "Moneda de 10 centavos",
+    "cents": 10,
+    "kind": "coin",
+    "family": "D",
+    "variants": [
+      {
+        "family": "D",
+        "dimensions_mm": [
+          14
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 10, símbolo de centavos y Anillo del Sacrificio"
+      },
+      {
+        "family": "B/C",
+        "dimensions_mm": null,
+        "front": "Escudo Nacional",
+        "back": "Diseños anteriores en el catálogo"
+      }
+    ],
+    "visual": "Disco con relieve y símbolo de centavos según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/10-centavo-coin-circulation-b.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_020",
+    "name": "Moneda de 20 centavos",
+    "cents": 20,
+    "kind": "coin",
+    "family": "D",
+    "variants": [
+      {
+        "family": "D",
+        "dimensions_mm": [
+          15.3
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 20, símbolo de centavos y Acatl"
+      },
+      {
+        "family": "B/C",
+        "dimensions_mm": null,
+        "front": "Escudo Nacional",
+        "back": "Diseños anteriores en el catálogo"
+      }
+    ],
+    "visual": "Disco con relieve y símbolo de centavos según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/20-centavo-coins-circulation-.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_050",
+    "name": "Moneda de 50 centavos",
+    "cents": 50,
+    "kind": "coin",
+    "family": "D",
+    "variants": [
+      {
+        "family": "D",
+        "dimensions_mm": [
+          17
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 50, símbolo de centavos y Anillo de la Aceptación"
+      },
+      {
+        "family": "B/C",
+        "dimensions_mm": null,
+        "front": "Escudo Nacional",
+        "back": "Diseños anteriores en el catálogo"
+      }
+    ],
+    "visual": "Disco con relieve y símbolo de centavos según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/50-centavo-coins--d-type--cir.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_1",
+    "name": "Moneda de 1 peso",
+    "cents": 100,
+    "kind": "coin",
+    "family": "C",
+    "variants": [
+      {
+        "family": "C",
+        "dimensions_mm": [
+          21
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 1, signo de pesos y Anillo del Resplandor"
+      },
+      {
+        "family": "C (desde diciembre de 2025)",
+        "dimensions_mm": [
+          21
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 1, signo de pesos y Anillo del Resplandor; centro de acero recubierto de bronce"
+      }
+    ],
+    "visual": "Aro y núcleo en emisiones bimetálicas; textura y relieve según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/1-peso-coin-circulation-banco.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_2",
+    "name": "Moneda de 2 pesos",
+    "cents": 200,
+    "kind": "coin",
+    "family": "C",
+    "variants": [
+      {
+        "family": "C",
+        "dimensions_mm": [
+          23
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 2, signo de pesos y Anillo de los Días"
+      },
+      {
+        "family": "C (desde diciembre de 2025)",
+        "dimensions_mm": [
+          23
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 2, signo de pesos y Anillo de los Días; centro de acero recubierto de bronce"
+      }
+    ],
+    "visual": "Aro y núcleo en emisiones bimetálicas; textura y relieve según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/2-peso-coin-circulation-banco.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_5",
+    "name": "Moneda de 5 pesos",
+    "cents": 500,
+    "kind": "coin",
+    "family": "C",
+    "variants": [
+      {
+        "family": "C",
+        "dimensions_mm": [
+          25.5
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 5, signo de pesos y Anillo de las Serpientes"
+      },
+      {
+        "family": "C (desde diciembre de 2025)",
+        "dimensions_mm": [
+          25.5
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 5, signo de pesos y Anillo de las Serpientes; centro de acero recubierto de bronce"
+      }
+    ],
+    "visual": "Aro y núcleo en emisiones bimetálicas; textura y relieve según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/5-pesos-belonging-to-the-c-ty.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_10",
+    "name": "Moneda de 10 pesos",
+    "cents": 1000,
+    "kind": "coin",
+    "family": "C",
+    "variants": [
+      {
+        "family": "C",
+        "dimensions_mm": [
+          28
+        ],
+        "front": "Escudo Nacional",
+        "back": "Numeral 10, signo de pesos y Tonatiuh"
+      }
+    ],
+    "visual": "Aro y núcleo en emisiones bimetálicas; textura y relieve según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/10-peso-coins-circulation-ban.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  },
+  {
+    "id": "coin_20",
+    "name": "Moneda de 20 pesos",
+    "cents": 2000,
+    "kind": "coin",
+    "family": "C1",
+    "variants": [
+      {
+        "family": "C1",
+        "dimensions_mm": [
+          30
+        ],
+        "front": "Escudo Nacional",
+        "back": "Reversos conmemorativos dodecagonales, incluido Bicentenario de la Independencia y México-Tenochtitlan"
+      },
+      {
+        "family": "C",
+        "dimensions_mm": [
+          32
+        ],
+        "front": "Escudo Nacional",
+        "back": "Motivo conmemorativo según emisión"
+      }
+    ],
+    "visual": "Aro y núcleo en emisiones bimetálicas; textura y relieve según emisión",
+    "reference": "https://www.banxico.org.mx/banknotes-and-coins/20-peso-current-coin-belong.html",
+    "image_status": "unavailable",
+    "training_status": "untrained"
+  }
+]

@@ -1,0 +1,8 @@
+header,.row,.readings { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+header { justify-content:space-between; margin-bottom:12px; }
+.row,.readings { margin-block:12px; }
+.row mat-form-field { width:min(100%,220px); }
+.readings span { border:1px solid var(--border); border-radius:7px; padding:4px 8px; }
+.stream { width:min(100%,960px); display:block; object-fit:contain; border-radius:7px; }
+ul { margin-block:12px; padding-left:19px; }
+.error { color:var(--danger); }

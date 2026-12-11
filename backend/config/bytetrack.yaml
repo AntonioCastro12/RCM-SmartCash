@@ -1,0 +1,7 @@
+# Frames of tolerance inside ByteTrack. The application also applies a wall-clock limit.
+track_buffer: 120
+track_high_thresh: 0.25
+track_low_thresh: 0.10
+new_track_thresh: 0.25
+match_thresh: 0.80
+fuse_score: true

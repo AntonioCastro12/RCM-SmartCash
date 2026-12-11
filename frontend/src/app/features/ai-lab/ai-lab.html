@@ -1,0 +1,538 @@
+<header class="page-heading lab-header">
+  <div>
+    <h1>Laboratorio de Inteligencia Artificial</h1>
+    <p>Auditoría del dataset, entrenamiento personalizado YOLO, evaluación real, registro de modelos y aprendizaje activo.</p>
+  </div>
+  @if (modeConfig(); as cfg) {
+    <div class="mode-controls">
+      <span class="badge" [class.pilot]="cfg.operation_mode === 'PILOT_MODE'">{{ cfg.operation_mode }}</span>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="busy()"
+        (click)="switchMode(cfg.operation_mode === 'PILOT_MODE' ? 'TRAINING_MODE' : 'PILOT_MODE')"
+      >
+        Cambiar a {{ cfg.operation_mode === 'PILOT_MODE' ? 'TRAINING_MODE' : 'PILOT_MODE' }}
+      </button>
+    </div>
+  }
+</header>
+
+@if (notice()) {
+  <p class="banner ok" role="status">{{ notice() }}</p>
+}
+@if (error()) {
+  <p class="banner err" role="alert">{{ error() }}</p>
+}
+
+@if (hardware(); as hw) {
+  <section class="hw-grid" aria-label="Hardware detectado">
+    <div class="stat-card">
+      <span class="label">Dispositivo recomendado</span>
+      <strong>{{ hw.cuda_available ? (hw.gpu_name ?? 'GPU CUDA') : 'CPU (' + hw.cpu_cores_logical + ' hilos)' }}</strong>
+      <small>{{ hw.cuda_available ? ('VRAM ' + hw.vram_free_gb + ' / ' + hw.vram_total_gb + ' GB') : 'Sin GPU NVIDIA CUDA' }}</small>
+    </div>
+    <div class="stat-card">
+      <span class="label">Memoria RAM</span>
+      <strong>{{ hw.ram_available_gb | number:'1.1-1' }} / {{ hw.ram_total_gb | number:'1.1-1' }} GB</strong>
+      <small>Batch sugerido: {{ hw.recommended_batch_size }} · imgsz: {{ hw.recommended_imgsz }}</small>
+    </div>
+    <div class="stat-card">
+      <span class="label">Disco disponible</span>
+      <strong>{{ hw.disk_free_gb | number:'1.1-1' }} GB</strong>
+      <small>PyTorch {{ hw.pytorch_version ?? '—' }} · Ultralytics {{ hw.ultralytics_version ?? '—' }}</small>
+    </div>
+    <div class="stat-card">
+      <span class="label">Exportadores</span>
+      <strong>ONNX: {{ hw.onnx_available ? 'Sí' : 'No' }} · OpenVINO: {{ hw.openvino_available ? 'Sí' : 'No' }}</strong>
+      <small>Modelos base locales: {{ hw.base_models.length }}</small>
+    </div>
+  </section>
+}
+
+<mat-tab-group animationDuration="0ms">
+  <!-- TAB 1: DATASET & AUDIT -->
+  <mat-tab label="Dataset y Auditoría">
+    <section class="panel tab-section">
+      <div class="section-bar">
+        <h2>Estado real del dataset</h2>
+        <div class="actions">
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="validateDataset()">Validar dataset</button>
+          <a mat-stroked-button [href]="api.base + '/dataset/export'">Exportar paquete piloto (ZIP)</a>
+          <label class="file-btn">
+            <span>Importar paquete (ZIP)</span>
+            <input type="file" accept=".zip" (change)="importDatasetBundle($event)" />
+          </label>
+        </div>
+      </div>
+
+      @if (audit(); as report) {
+        <div class="kpi-grid">
+          <div class="kpi"><span>Imágenes activas</span><strong>{{ report.total_images }}</strong></div>
+          <div class="kpi"><span>Objetos anotados</span><strong>{{ report.total_annotated_objects }}</strong></div>
+          <div class="kpi"><span>Clases elegibles</span><strong>{{ report.eligible_classes.length }} / {{ classIds.length }}</strong></div>
+          <div class="kpi"><span>Imágenes negativas</span><strong>{{ report.negative_images }}</strong></div>
+          <div class="kpi"><span>Duplicados perceptuales</span><strong>{{ report.perceptual_duplicates.length }}</strong></div>
+          <div class="kpi"><span>Desenfocadas</span><strong>{{ report.blurry_images.length }}</strong></div>
+          <div class="kpi"><span>Objetos pequeños</span><strong>{{ report.small_objects.length }}</strong></div>
+          <div class="kpi"><span>Fugas de partición</span><strong>{{ report.split_leakage.length }}</strong></div>
+        </div>
+
+        <div class="sub-metrics">
+          <span>Billetes ocluidos: {{ report.occluded_banknotes }}</span>
+          <span>Billetes doblados: {{ report.folded_banknotes }}</span>
+          <span>Billetes apilados: {{ report.stacked_banknotes }}</span>
+          <span>Monedas ocluidas: {{ report.occluded_coins }}</span>
+          <span>Iluminación: Oscura {{ report.lighting_distribution['dark'] ?? 0 }} · Normal {{ report.lighting_distribution['normal'] ?? 0 }} · Brillante {{ report.lighting_distribution['bright'] ?? 0 }}</span>
+        </div>
+
+        @if (report.blocking_issues.length) {
+          <div class="alert-box">
+            <strong>Bloqueos previos al entrenamiento:</strong>
+            <ul>
+              @for (issue of report.blocking_issues; track issue) {
+                <li>{{ issue }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <h3>Distribución por denominación</h3>
+        <div class="dist-list">
+          @for (row of denominationRows(); track row.id) {
+            <div class="dist-row">
+              <span class="dist-name">{{ row.label }}</span>
+              <div class="dist-bar-wrap">
+                <div class="dist-bar" [class.eligible]="row.eligible" [style.width.%]="row.pct"></div>
+              </div>
+              <span class="dist-count">{{ row.images }} img · {{ row.objects }} obj</span>
+              <span class="pill" [class.ok]="row.eligible">{{ row.eligible ? 'Elegible' : 'Pendiente' }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p>Cargando auditoría del dataset...</p>
+      }
+    </section>
+
+    <section class="panel tab-section">
+      <h2>Versionado del dataset (70% / 20% / 10%)</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Train</mat-label>
+          <input matInput type="number" step="0.05" [(ngModel)]="versionForm.train_ratio" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Validación</mat-label>
+          <input matInput type="number" step="0.05" [(ngModel)]="versionForm.val_ratio" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Prueba</mat-label>
+          <input matInput type="number" step="0.05" [(ngModel)]="versionForm.test_ratio" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Semilla</mat-label>
+          <input matInput type="number" [(ngModel)]="versionForm.seed" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Notas</mat-label>
+          <input matInput [(ngModel)]="versionForm.notes" />
+        </mat-form-field>
+        <mat-checkbox [(ngModel)]="versionForm.respect_existing_splits">Respetar particiones asignadas</mat-checkbox>
+      </div>
+      <button mat-flat-button type="button" [disabled]="busy()" (click)="createVersion()">Crear versión inmutable</button>
+
+      @if (versions().length) {
+        <ul class="simple-list">
+          @for (v of versions(); track v.version_id) {
+            <li>
+              <strong>{{ v.version_id }}</strong> · {{ v.total_samples }} muestras
+              (train {{ v.split_counts['train'] ?? 0 }}, val {{ v.split_counts['val'] ?? 0 }}, test {{ v.split_counts['test'] ?? 0 }})
+              · {{ v.eligible_classes.length }} clases elegibles
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty-msg">Aún no se ha creado ninguna versión del dataset.</p>
+      }
+    </section>
+  </mat-tab>
+
+  <!-- TAB 2: TRAINING -->
+  <mat-tab label="Entrenamiento y Métricas">
+    <section class="panel tab-section">
+      <h2>Configuración de entrenamiento personalizado</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Versión del dataset</mat-label>
+          <mat-select [(ngModel)]="trainForm.dataset_version">
+            @for (v of versions(); track v.version_id) {
+              <mat-option [value]="v.version_id">{{ v.version_id }} ({{ v.eligible_classes.length }} clases)</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Modelo base</mat-label>
+          <mat-select [(ngModel)]="trainForm.base_model">
+            @for (m of hardware()?.base_models ?? []; track m.name) {
+              <mat-option [value]="m.name">{{ m.name }} ({{ m.size_mb }} MB)</mat-option>
+            }
+            @if (!(hardware()?.base_models?.length)) {
+              <mat-option value="yolo11n.pt">yolo11n.pt</mat-option>
+              <mat-option value="yolo11s.pt">yolo11s.pt</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Dispositivo</mat-label>
+          <mat-select [(ngModel)]="trainForm.device">
+            <mat-option value="auto">Automático</mat-option>
+            <mat-option value="cpu">CPU</mat-option>
+            <mat-option value="cuda:0" [disabled]="!hardware()?.cuda_available">GPU CUDA 0</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Arquitectura</mat-label>
+          <mat-select [(ngModel)]="trainForm.architecture_mode">
+            <mat-option value="unified">Modelo unificado (billetes y monedas)</mat-option>
+            <mat-option value="banknotes_only">Solo billetes</mat-option>
+            <mat-option value="coins_only">Solo monedas</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Epochs</mat-label>
+          <input matInput type="number" min="1" max="500" [(ngModel)]="trainForm.epochs" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Batch size (vacío = auto)</mat-label>
+          <input matInput type="number" min="1" max="128" [(ngModel)]="trainForm.batch_size" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Resolución (imgsz)</mat-label>
+          <mat-select [(ngModel)]="trainForm.imgsz">
+            <mat-option [value]="416">416 px</mat-option>
+            <mat-option [value]="512">512 px</mat-option>
+            <mat-option [value]="640">640 px (inicial)</mat-option>
+            <mat-option [value]="960">960 px (monedas pequeñas)</mat-option>
+            <mat-option [value]="1280">1280 px (alta resolución)</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Patience</mat-label>
+          <input matInput type="number" min="1" max="200" [(ngModel)]="trainForm.patience" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Learning rate</mat-label>
+          <input matInput type="number" step="0.001" [(ngModel)]="trainForm.lr0" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Optimizador</mat-label>
+          <mat-select [(ngModel)]="trainForm.optimizer">
+            <mat-option value="auto">Auto</mat-option>
+            <mat-option value="SGD">SGD</mat-option>
+            <mat-option value="Adam">Adam</mat-option>
+            <mat-option value="AdamW">AdamW</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="toggles">
+        <mat-checkbox [(ngModel)]="trainForm.amp">Mixed precision (cuando CUDA sea compatible)</mat-checkbox>
+        <mat-checkbox [(ngModel)]="trainForm.enable_augmentation">Aumento de datos realista (solo train)</mat-checkbox>
+        @if (trainForm.enable_augmentation) {
+          <mat-checkbox [(ngModel)]="trainForm.permit_transform">Confirmo permiso de transformación de imágenes</mat-checkbox>
+        }
+      </div>
+
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="busy() || !!runningJob() || modeConfig()?.operation_mode === 'PILOT_MODE'"
+          (click)="startTraining()"
+        >
+          Iniciar entrenamiento
+        </button>
+        @if (runningJob(); as active) {
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancelJob(active.job_id)">
+            Cancelar entrenamiento
+          </button>
+        }
+        @if (selectedJob(); as job) {
+          @if ((job.status === 'CANCELLED' || job.status === 'FAILED') && job.last_checkpoint) {
+            <button mat-stroked-button type="button" [disabled]="busy() || !!runningJob()" (click)="resumeJob(job.job_id)">
+              Reanudar desde checkpoint
+            </button>
+          }
+        }
+      </div>
+    </section>
+
+    <section class="panel tab-section">
+      <h2>Progreso real y curvas de entrenamiento</h2>
+      @if (selectedJob(); as job) {
+        <div class="job-summary">
+          <strong>{{ job.job_id }}</strong> · Estado: <span class="badge">{{ job.status }}</span>
+          · Epoch {{ job.current_epoch }} / {{ job.total_epochs }}
+          · Transcurrido: {{ formatDuration(job.elapsed_seconds) }}
+          · Restante estimado: {{ formatDuration(job.eta_seconds) }}
+        </div>
+        <mat-progress-bar mode="determinate" [value]="job.progress_pct"></mat-progress-bar>
+
+        @if (job.error) {
+          <p class="banner err">{{ job.error }}</p>
+        }
+
+        @if (job.epoch_history.length >= 2) {
+          <div class="charts-grid">
+            <div class="chart-card">
+              <h3>Pérdida de entrenamiento</h3>
+              <svg viewBox="0 0 300 100" aria-label="Gráfica de pérdida">
+                <polyline fill="none" stroke="#ffb3ab" stroke-width="2" [attr.points]="lossPoints()" />
+              </svg>
+            </div>
+            <div class="chart-card">
+              <h3>Precision (verde) y Recall (azul)</h3>
+              <svg viewBox="0 0 300 100" aria-label="Gráfica de Precision y Recall">
+                <polyline fill="none" stroke="#72e3b6" stroke-width="2" [attr.points]="precisionPoints()" />
+                <polyline fill="none" stroke="#7cc6ff" stroke-width="2" [attr.points]="recallPoints()" />
+              </svg>
+            </div>
+            <div class="chart-card">
+              <h3>mAP50 (verde) y mAP50-95 (ámbar)</h3>
+              <svg viewBox="0 0 300 100" aria-label="Gráfica de mAP">
+                <polyline fill="none" stroke="#72e3b6" stroke-width="2" [attr.points]="map50Points()" />
+                <polyline fill="none" stroke="#ffd27d" stroke-width="2" [attr.points]="map5095Points()" />
+              </svg>
+            </div>
+          </div>
+        } @else {
+          <p class="empty-msg">Las gráficas se mostrarán automáticamente cuando existan al menos dos epochs reales completados.</p>
+        }
+
+        @if (job.metrics?.confusion_matrix?.labels?.length) {
+          <h3>Matriz de confusión (evaluación en conjunto de prueba)</h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Clase</th>
+                  @for (lbl of job.metrics!.confusion_matrix!.labels; track lbl) {
+                    <th>{{ lbl }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of job.metrics!.confusion_matrix!.matrix; track $index) {
+                  <tr>
+                    <td>{{ job.metrics!.confusion_matrix!.labels[$index] }}</td>
+                    @for (cell of row; track $index) {
+                      <td>{{ cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <h3>Consola de logs</h3>
+        <pre class="log-console">{{ jobLogs().length ? jobLogs().join('\n') : 'Sin líneas de log registradas para este trabajo.' }}</pre>
+      } @else {
+        <p class="empty-msg">No se han ejecutado entrenamientos todavía. No se muestran métricas ficticias.</p>
+      }
+
+      @if (jobs().length) {
+        <h3>Historial de entrenamientos</h3>
+        <ul class="simple-list">
+          @for (j of jobs(); track j.job_id) {
+            <li>
+              <button mat-button type="button" (click)="selectJob(j.job_id)">{{ j.job_id }}</button>
+              · {{ j.status }} · {{ j.current_epoch }}/{{ j.total_epochs }} epochs
+              @if (j.metrics?.map50 !== undefined && j.metrics?.map50 !== null) {
+                · mAP50 {{ j.metrics!.map50 | number:'1.3-3' }}
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </mat-tab>
+
+  <!-- TAB 3: MODEL REGISTRY -->
+  <mat-tab label="Registro de Modelos">
+    <section class="panel tab-section">
+      <div class="section-bar">
+        <h2>Versiones registradas</h2>
+        <div class="actions">
+          <button mat-stroked-button type="button" [disabled]="busy() || models().length < 2" (click)="runCompare()">
+            Comparar seleccionadas ({{ compareSelection().length }})
+          </button>
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="rollback()">Rollback a versión anterior</button>
+          <label class="file-btn">
+            <span>Importar modelo externo (ZIP)</span>
+            <input type="file" accept=".zip" (change)="importModelBundle($event)" />
+          </label>
+        </div>
+      </div>
+
+      @if (models().length) {
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Comparar</th>
+                <th>Versión</th>
+                <th>Estado</th>
+                <th>Dataset</th>
+                <th>Clases</th>
+                <th>mAP50</th>
+                <th>P / R / F1</th>
+                <th>Latencia</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of models(); track m.model_id) {
+                <tr>
+                  <td>
+                    <mat-checkbox
+                      [checked]="compareSelection().includes(m.model_id)"
+                      (change)="toggleCompare(m.model_id)"
+                    ></mat-checkbox>
+                  </td>
+                  <td>
+                    <strong>{{ m.version }}</strong>
+                    @if (m.is_technical_smoke_test) { <span class="pill warn">Prueba técnica</span> }
+                    <div class="muted">{{ m.base_model }} · {{ m.architecture }}</div>
+                  </td>
+                  <td><span class="badge" [class.active]="m.status === 'ACTIVE'">{{ m.status }}</span></td>
+                  <td>{{ m.dataset_version }}</td>
+                  <td>{{ m.supported_classes.length }} / {{ classIds.length }}</td>
+                  <td>{{ m.metrics.map50 !== undefined && m.metrics.map50 !== null ? (m.metrics.map50 | number:'1.3-3') : '—' }}</td>
+                  <td>
+                    {{ m.metrics.precision !== undefined && m.metrics.precision !== null ? (m.metrics.precision | number:'1.2-2') : '—' }} /
+                    {{ m.metrics.recall !== undefined && m.metrics.recall !== null ? (m.metrics.recall | number:'1.2-2') : '—' }} /
+                    {{ m.metrics.f1 !== undefined && m.metrics.f1 !== null ? (m.metrics.f1 | number:'1.2-2') : '—' }}
+                  </td>
+                  <td>{{ m.metrics.inference_ms ? (m.metrics.inference_ms | number:'1.1-1') + ' ms' : '—' }}</td>
+                  <td class="row-actions">
+                    @if (m.status === 'CANDIDATE' || m.status === 'VALIDATED') {
+                      <button mat-stroked-button type="button" [disabled]="busy()" (click)="approveModel(m.model_id)">Aprobar</button>
+                    }
+                    @if (m.status === 'APPROVED' || m.status === 'ARCHIVED') {
+                      <button mat-flat-button type="button" [disabled]="busy()" (click)="activateModel(m.model_id)">Activar</button>
+                    }
+                    @if (m.status !== 'ACTIVE' && m.status !== 'REJECTED') {
+                      <button mat-button type="button" [disabled]="busy()" (click)="rejectModel(m.model_id)">Rechazar</button>
+                    }
+                    <button mat-button type="button" [disabled]="busy()" (click)="exportModel(m.model_id, 'onnx')">ONNX</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-msg">No hay modelos personalizados registrados en models/cash/registry.json.</p>
+      }
+
+      @if (comparisonResult(); as cmp) {
+        <h3>Comparación de versiones</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Versión</th>
+                <th>Estado</th>
+                <th>Base</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1</th>
+                <th>mAP50</th>
+                <th>mAP50-95</th>
+                <th>FPS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of cmp; track item['model_id']) {
+                <tr>
+                  <td>{{ item['version'] }}</td>
+                  <td>{{ item['status'] }}</td>
+                  <td>{{ item['base_model'] }}</td>
+                  <td>{{ item['precision'] ?? '—' }}</td>
+                  <td>{{ item['recall'] ?? '—' }}</td>
+                  <td>{{ item['f1'] ?? '—' }}</td>
+                  <td>{{ item['map50'] ?? '—' }}</td>
+                  <td>{{ item['map50_95'] ?? '—' }}</td>
+                  <td>{{ item['fps'] ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </mat-tab>
+
+  <!-- TAB 4: ACTIVE LEARNING -->
+  <mat-tab label="Aprendizaje Activo">
+    <section class="panel tab-section">
+      <h2>Cola de revisión de muestras candidatas</h2>
+      <p>Las predicciones del modelo nunca se usan automáticamente como etiquetas correctas. Revisa, corrige y aprueba manualmente.</p>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Origen de muestra</mat-label>
+          <input matInput [(ngModel)]="reviewMeta.source" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Licencia / permiso</mat-label>
+          <input matInput [(ngModel)]="reviewMeta.license" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Partición destino</mat-label>
+          <mat-select [(ngModel)]="reviewMeta.split">
+            <mat-option value="train">train</mat-option>
+            <mat-option value="val">val</mat-option>
+            <mat-option value="test">test</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-checkbox [(ngModel)]="reviewMeta.authorized">Autorizo incorporar estas muestras revisadas</mat-checkbox>
+      </div>
+
+      @if (activeQueue().length) {
+        <div class="queue-grid">
+          @for (item of activeQueue(); track item.id) {
+            <article class="queue-card">
+              <img [src]="api.activeLearningImage(item.id)" alt="Muestra candidata para revisión" />
+              <div class="queue-body">
+                <div class="reasons">
+                  @for (r of item.reasons; track r) {
+                    <span class="pill warn">{{ r }}</span>
+                  }
+                </div>
+                @for (ann of item.proposed_annotations; track $index) {
+                  <mat-form-field>
+                    <mat-label>Denominación #{{ $index + 1 }}</mat-label>
+                    <mat-select [(ngModel)]="ann.class_id">
+                      <mat-option value="unknown">Desconocida</mat-option>
+                      @for (cid of classIds; track cid) {
+                        <mat-option [value]="cid">{{ labelFor(cid) }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                }
+                <div class="actions">
+                  <button mat-flat-button type="button" [disabled]="busy()" (click)="approveActiveItem(item)">Aprobar para dataset</button>
+                  <button mat-button type="button" [disabled]="busy()" (click)="rejectActiveItem(item.id)">Rechazar</button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="empty-msg">No hay muestras pendientes en la cola de aprendizaje activo.</p>
+      }
+    </section>
+  </mat-tab>
+</mat-tab-group>

@@ -1,0 +1,66 @@
+<section class="panel" aria-labelledby="cash-title">
+  <header>
+    <div><h2 id="cash-title">Reconocimiento experimental de efectivo</h2>
+      <p role="status">
+        @switch(status()?.state) {
+          @case('running') { En ejecución }
+          @case('disabled') { Desactivado }
+          @case('waiting_video') { Esperando cámara }
+          @case('error') { Error de procesamiento }
+          @default { Esperando conexión con efectivo }
+        }
+      </p>
+    </div>
+    @if(status();as current) {
+      <mat-slide-toggle [checked]="current.settings.enabled" [disabled]="pending()"
+        (toggleChange)="update({enabled:!current.settings.enabled})">Activar reconocimiento de efectivo</mat-slide-toggle>
+    }
+  </header>
+  @if(status();as current) {
+    @if(current.settings.enabled) {
+      <div class="row">
+        <mat-form-field><mat-label>Región de análisis</mat-label><mat-select [value]="current.settings.scope"
+          (selectionChange)="update({scope:$event.value})">
+          <mat-option value="hybrid">Manos y fotograma</mat-option><mat-option value="hands">Priorizar manos</mat-option>
+          <mat-option value="full">Fotograma completo</mat-option>
+        </mat-select></mat-form-field>
+        <mat-slide-toggle [checked]="current.settings.ocr_enabled" [disabled]="pending()"
+          (toggleChange)="update({ocr_enabled:!current.settings.ocr_enabled})">Usar OCR local</mat-slide-toggle>
+        <mat-slide-toggle [checked]="!!current.settings.tiled_inference" [disabled]="pending()"
+          (toggleChange)="update({tiled_inference:!current.settings.tiled_inference})">Inferencia en mosaico (objetos pequeños)</mat-slide-toggle>
+        <mat-slide-toggle [checked]="!!current.settings.active_learning_capture" [disabled]="pending()"
+          (toggleChange)="update({active_learning_capture:!current.settings.active_learning_capture})">Cola de aprendizaje activo</mat-slide-toggle>
+      </div>
+      <div class="readings">
+        <span>FPS {{ (current.fps | number:'1.0-1') ?? '—' }}</span>
+        <span>Procesamiento {{ current.processing_ms !== null ? (current.processing_ms | number:'1.0-1')+' ms' : '—' }}</span>
+        <span>Modelo {{ current.model_version ?? 'Sin modelo monetario activo' }}</span>
+        <span>{{ current.references }} referencias · OCR {{ current.ocr_available ? 'disponible' : 'no instalado' }}</span>
+      </div>
+      @if(active()) { <img class="stream" [src]="api.base + '/stream'" alt="Fotograma de efectivo con recuadros" /> }
+      <ul>
+        @for(item of current.objects;track item.object_id) {
+          <li><strong>{{ label(item.class_id) }}</strong>
+            · {{ item.kind === 'coin' ? 'Moneda' : item.kind === 'banknote' ? 'Billete' : 'Objeto' }}
+            · {{ item.state }} · {{ item.methods.join(' + ') }}
+            @if(item.score !== null){ · {{ item.score | number:'1.2-3' }} {{ item.score_type === 'heuristic' ? 'heurística' : 'sin calibrar' }} }
+            @if(item.hand_track_id !== null){ · Mano {{ item.hand_track_id }} / Persona {{ item.person_track_id }} }
+            @if(item.association === 'uncertain'){ · Asociación incierta }
+          </li>
+        } @empty { <li>{{ active() ? 'Sin candidatos en el último fotograma.' : 'Aún no hay fotogramas procesados.' }}</li> }
+      </ul>
+      <details>
+        <summary>Capturar y corregir candidatos</summary>
+        <div class="row">
+          <mat-form-field><mat-label>Origen de captura</mat-label><input matInput [(ngModel)]="meta.source" /></mat-form-field>
+          <mat-form-field><mat-label>Licencia o permiso de la muestra</mat-label><input matInput [(ngModel)]="meta.license" /></mat-form-field>
+          <mat-form-field><mat-label>Sesión de captura</mat-label><input matInput [(ngModel)]="meta.session" /></mat-form-field>
+          <mat-checkbox [(ngModel)]="meta.authorized">Tengo autorización para guardar el fotograma</mat-checkbox>
+          <button mat-stroked-button type="button" [disabled]="!active() || pending()" (click)="queue()">Capturar para revisión</button>
+        </div>
+      </details>
+    }
+    @if(current.error) { <p class="error" role="alert">{{ current.error }}</p> }
+  }
+  @if(error()) { <p class="error" role="alert">{{ error() }}</p> }
+</section>

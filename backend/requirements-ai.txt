@@ -1,0 +1,4 @@
+-r requirements.txt
+ultralytics==8.4.234
+lap>=0.5.12,<1
+PyYAML>=6,<7

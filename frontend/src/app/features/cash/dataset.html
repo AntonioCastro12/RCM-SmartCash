@@ -1,0 +1,151 @@
+<header class="page-heading">
+  <h1>Dataset e Inteligencia Artificial</h1>
+  <p>Captura, importa y revisa imágenes de efectivo mexicano.</p>
+</header>
+<section class="panel">
+  <h2>Adquirir imágenes</h2>
+  <div class="controls">
+    <mat-form-field><mat-label>Origen</mat-label><input matInput [(ngModel)]="meta.source" maxlength="200" /></mat-form-field>
+    <mat-form-field><mat-label>Licencia o permiso</mat-label><input matInput [(ngModel)]="meta.license" maxlength="300" /></mat-form-field>
+    <mat-form-field><mat-label>Sesión (opcional)</mat-label><input matInput [(ngModel)]="meta.session" maxlength="100" /></mat-form-field>
+    <mat-form-field><mat-label>Ejemplar (opcional)</mat-label><input matInput [(ngModel)]="meta.specimen" maxlength="100" /></mat-form-field>
+    <mat-form-field><mat-label>Partición</mat-label><mat-select [(ngModel)]="meta.split">
+      <mat-option value="train">Entrenamiento</mat-option><mat-option value="val">Validación</mat-option>
+      <mat-option value="test">Prueba</mat-option>
+    </mat-select></mat-form-field>
+    <mat-form-field><mat-label>Formato del ZIP</mat-label><mat-select [(ngModel)]="archiveFormat">
+      @for (format of ['auto','yolo','coco','voc','folders']; track format) {
+        <mat-option [value]="format">{{ format }}</mat-option>
+      }
+    </mat-select></mat-form-field>
+  </div>
+  <mat-checkbox [(ngModel)]="meta.authorized">He verificado los permisos para guardar y usar estas imágenes</mat-checkbox>
+  <details><summary>Mapeo de clases del ZIP</summary>
+    <mat-form-field class="wide"><mat-label>Mapa JSON</mat-label><textarea matInput [(ngModel)]="mapping"
+      placeholder='{"billete_50_pesos":"banknote_50"}'></textarea></mat-form-field>
+  </details>
+  <div class="actions">
+    <button mat-flat-button type="button" [disabled]="pending()" (click)="acquire()">Capturar cámara</button>
+    <button mat-stroked-button type="button" [disabled]="pending()" (click)="imageFile.click()">Importar imagen</button>
+    <button mat-stroked-button type="button" [disabled]="pending()" (click)="zipFile.click()">Importar ZIP</button>
+    <a mat-stroked-button [href]="api.base + '/export'" download>Exportar YOLO</a>
+    <input hidden #imageFile type="file" accept="image/jpeg,image/png,image/webp" (change)="acquire($event)" />
+    <input hidden #zipFile type="file" accept=".zip" (change)="acquire($event,true)" />
+  </div>
+  @if(report();as result) {
+    <p role="status">{{ result.added }} importadas · {{ result.duplicates }} duplicadas · {{ result.rejected }} rechazadas</p>
+    @if(result.errors.length) { <ul>@for(notice of result.errors;track $index){<li>{{ notice }}</li>}</ul> }
+  }
+  @if(error()) { <p class="error" role="alert">{{ error() }}</p> }
+  @if(message()) { <p role="status">{{ message() }}</p> }
+</section>
+
+<div class="workspace">
+  <section class="panel gallery">
+    <h2>Galería <span>{{ total() }}</span></h2>
+    <mat-checkbox [checked]="pendingOnly()" (change)="filter($event.checked)">Solo pendientes</mat-checkbox>
+    @for(item of gallery();track item.id) {
+      <button type="button" class="tile" [class.active]="sample()?.id === item.id" (click)="open(item)">
+        <img [src]="api.image(item.id)" alt="" loading="lazy" />
+        <span>{{ item.filename }}<small>{{ item.status === 'pending' ? 'Pendiente' : 'Aprobada' }} · {{ item.annotations.length }} objetos</small></span>
+      </button>
+    } @empty { <p>Sin imágenes en esta vista.</p> }
+    <div class="actions">
+      <button mat-button [disabled]="offset()===0" (click)="page(-48)">Anterior</button>
+      <button mat-button [disabled]="offset()+48>=total()" (click)="page(48)">Siguiente</button>
+    </div>
+  </section>
+
+  <section class="panel editor">
+    <h2>Etiquetado</h2>
+    @if(sample();as item) {
+      <div class="controls editor-controls">
+        <mat-form-field><mat-label>Clase de recuadro nuevo</mat-label><mat-select [(ngModel)]="classId">
+          <mat-option value="unknown">Desconocido</mat-option>
+          @for(entry of catalog();track entry.id){<mat-option [value]="entry.id">{{ entry.name }}</mat-option>}
+        </mat-select></mat-form-field>
+        <mat-form-field><mat-label>Cara</mat-label><mat-select [(ngModel)]="side">
+          <mat-option value="unknown">Sin identificar</mat-option><mat-option value="front">Anverso</mat-option>
+          <mat-option value="back">Reverso</mat-option>
+        </mat-select></mat-form-field>
+        <label>Zoom <input aria-label="Zoom" type="range" min="1" max="3" step=".25" [value]="zoom()"
+          (input)="zoom.set(+$any($event.target).value)" /></label>
+      </div>
+      <p>Dibuja un recuadro arrastrando sobre la imagen. Selecciona una anotación para corregirla.</p>
+      <div class="scroll">
+        <div class="stage" #stage [style.width.%]="zoom()*100" (pointerdown)="pointer($event,stage,'start')"
+          (pointermove)="pointer($event,stage,'move')" (pointerup)="pointer($event,stage,'end')"
+          (pointercancel)="cancelPointer()">
+          <img [src]="api.image(item.id)" alt="Imagen original para etiquetar" draggable="false" />
+          @for(annotation of annotations();track $index) {
+            <span class="box" [class.focus]="selected()===$index" [style]="position(annotation.box,item)">{{ name(annotation.class_id) }}</span>
+          }
+          @if(draft();as box) { <span class="box draft" [style]="position(box,item)"></span> }
+        </div>
+      </div>
+
+      @if(annotations().length) {
+        <div class="actions annotations">
+          @for(annotation of annotations();track $index) {
+            <button mat-stroked-button [class.chosen]="selected()===$index"
+              (click)="selected.set($index); replace=false">{{ $index+1 }}. {{ name(annotation.class_id) }}</button>
+          }
+        </div>
+      }
+      @if(selectedAnnotation();as annotation) {
+        <div class="controls">
+          <mat-form-field><mat-label>Corregir denominación</mat-label><mat-select [value]="annotation.class_id"
+            (selectionChange)="update(selected()!, {class_id:$event.value})">
+            <mat-option value="unknown">Desconocido</mat-option>
+            @for(entry of catalog();track entry.id){<mat-option [value]="entry.id">{{ entry.name }}</mat-option>}
+          </mat-select></mat-form-field>
+          <mat-form-field><mat-label>Corregir cara</mat-label><mat-select [value]="annotation.side"
+            (selectionChange)="update(selected()!, {side:$event.value})">
+            <mat-option value="front">Anverso</mat-option><mat-option value="back">Reverso</mat-option>
+            <mat-option value="unknown">Sin identificar</mat-option>
+          </mat-select></mat-form-field>
+          <mat-checkbox [checked]="annotation.folded" (change)="update(selected()!,{folded:$event.checked})">Doblado</mat-checkbox>
+          <mat-checkbox [checked]="annotation.occluded" (change)="update(selected()!,{occluded:$event.checked})">Oculto parcialmente</mat-checkbox>
+          <mat-checkbox [checked]="annotation.overlapping" (change)="update(selected()!,{overlapping:$event.checked})">Superpuesto</mat-checkbox>
+        </div>
+        <div class="actions">
+          <button mat-button (click)="replace=!replace">{{ replace ? 'Cancela cambio de recuadro' : 'Redibujar recuadro' }}</button>
+          <button mat-button (click)="remove(selected()!)">Quitar recuadro</button>
+          <button mat-button [disabled]="pending() || item.status!=='approved'" (click)="reference()">Usar anotación aprobada como referencia</button>
+        </div>
+      }
+      <div class="actions">
+        <button mat-stroked-button [disabled]="pending()" (click)="save(false)">Guardar revisión</button>
+        <button mat-flat-button [disabled]="pending()" (click)="save(true)">Aprobar para dataset</button>
+        <button mat-button [disabled]="pending()" (click)="reject()">Rechazar imagen</button>
+      </div>
+      @if(error()) { <p class="error">{{ error() }}</p> }
+      @if(message()) { <p>{{ message() }}</p> }
+    } @else { <p>Elige una imagen de la galería para empezar.</p> }
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Catálogo mexicano</h2>
+  <div class="catalog">
+    @for(item of catalog();track item.id) {
+      <details>
+        <summary>{{ item.name }} · {{ statistics()?.approved_images_by_class?.[item.id] ?? 0 }} aprobadas</summary>
+        <p>{{ item.cents }} centavos · familia {{ item.family }} · {{ item.visual }}</p>
+        <p>{{ item.image_status === 'reference' ? 'Referencia local' : item.image_status === 'sample' ? 'Muestra local' : 'Sin imágenes locales' }}
+           · {{ item.training_status === 'active' ? 'Modelo activo para esta clase' : 'Sin modelo activo para esta clase' }}</p>
+        @for(variant of item.variants;track $index) {
+          <p>{{ variant.family }} @if(variant.dimensions_mm) { · {{ variant.dimensions_mm.join(' × ') }} mm }
+            · Anverso: {{ variant.front }} · Reverso: {{ variant.back }}</p>
+        }
+        <a [href]="item.reference" target="_blank" rel="noopener">Ficha de Banxico</a>
+      </details>
+    }
+  </div>
+  <details>
+    <summary>Fuentes y permisos</summary>
+    <ul>@for(source of sources();track source.id) {
+      <li><a [href]="source.url" target="_blank" rel="noopener">{{ source.id }}</a> · {{ source.content }} · {{ source.license }} · {{ source.commercial_use }}</li>
+    }</ul>
+  </details>
+</section>

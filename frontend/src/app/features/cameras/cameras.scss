@@ -1,0 +1,78 @@
+.camera-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 0.54fr);
+  gap: 20px;
+  align-items: start;
+}
+.video-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: #212d3c;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.online { color: var(--accent); background: #19332e; }
+.status.reconnecting { color: #ffd590; background: #392f24; }
+.viewport {
+  display: grid;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 150px;
+  overflow: hidden;
+  background: #090e15;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  text-align: center;
+}
+.viewport p { padding: 12px; font-size: 0.95rem; }
+.viewport img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.readings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.readings > div {
+  min-width: 0;
+  padding: 8px clamp(7px, 1.3vw, 12px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+dt { color: var(--muted); font-size: 0.79rem; }
+dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.source-panel form { display: grid; gap: 12px; margin-top: 20px; }
+mat-button-toggle-group { margin-bottom: 12px; }
+app-detection-panel { display: block; margin-top: 20px; }
+app-tracking-panel { display: block; margin-top: 20px; }
+app-hands-panel { display: block; margin-top: 20px; }
+app-cash-camera { display: block; margin-top: 20px; }
+.viewport img.selectable { cursor: crosshair; }
+.selection-hint { margin-top: 10px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.panel .error { color: var(--danger); font-size: 0.9rem; }
+.video-panel .error { margin-top: 12px; }
+
+@media (max-width: 1060px) {
+  .camera-grid { grid-template-columns: minmax(0, 1fr); }
+}

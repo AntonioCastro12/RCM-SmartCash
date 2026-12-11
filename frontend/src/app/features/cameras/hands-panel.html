@@ -1,0 +1,128 @@
+<section class="panel" aria-labelledby="hands-title">
+  <header>
+    <div>
+      <h2 id="hands-title">Detección de manos</h2>
+      <p role="status" class="hand-state">
+        @switch (monitor.status()?.state) {
+          @case ('running') { MediaPipe en ejecución }
+          @case ('waiting_video') { Esperando fotogramas de la cámara }
+          @case ('disabled') { Desactivada }
+          @case ('error') { Error de MediaPipe }
+          @default { {{ monitor.unavailable() ? 'Sin conexión con MediaPipe' : 'Consultando detección de manos' }} }
+        }
+      </p>
+    </div>
+    @if (monitor.status(); as current) {
+      <mat-slide-toggle [checked]="current.settings.enabled" [disabled]="monitor.pending()"
+        (toggleChange)="monitor.update({ enabled: !current.settings.enabled })">Activar detección de manos</mat-slide-toggle>
+    }
+  </header>
+  @if (monitor.status(); as current) {
+    <div class="controls">
+      <mat-slide-toggle [checked]="current.settings.show_landmarks" [disabled]="monitor.pending()"
+        (toggleChange)="monitor.update({ show_landmarks: !current.settings.show_landmarks })">Mostrar landmarks</mat-slide-toggle>
+      <mat-slide-toggle [checked]="current.settings.show_trails" [disabled]="monitor.pending()"
+        (toggleChange)="monitor.update({ show_trails: !current.settings.show_trails })">Mostrar trayectorias de manos</mat-slide-toggle>
+      <button mat-stroked-button type="button" [disabled]="monitor.pending() || monitor.active().length === 0"
+        (click)="monitor.save()">Guardar fotograma y recortes</button>
+    </div>
+
+    <details>
+      <summary>Ajustes de inferencia y orientación</summary>
+      <div class="controls settings">
+        <mat-form-field appearance="outline"><mat-label>Modo de detección</mat-label>
+          <mat-select [value]="current.settings.strategy" [disabled]="monitor.pending()"
+            (selectionChange)="monitor.update({ strategy: $event.value })">
+            <mat-option value="hybrid">Híbrido</mat-option><mat-option value="roi">Regiones</mat-option>
+            <mat-option value="full">Fotograma completo</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Umbral de detección</mat-label>
+          <input matInput type="number" min="0.1" max="0.95" step="0.01" [value]="current.settings.detection_threshold"
+            [disabled]="monitor.pending()" (change)="number($event, current.settings.detection_threshold, 'detection_threshold')" />
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Umbral de presencia</mat-label>
+          <input matInput type="number" min="0.1" max="0.95" step="0.01" [value]="current.settings.presence_threshold"
+            [disabled]="monitor.pending()" (change)="number($event, current.settings.presence_threshold, 'presence_threshold')" />
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Umbral izquierda/derecha</mat-label>
+          <input matInput type="number" min="0.5" max="0.99" step="0.01" [value]="current.settings.handedness_threshold"
+            [disabled]="monitor.pending()" (change)="number($event, current.settings.handedness_threshold, 'handedness_threshold')" />
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>FPS objetivo</mat-label>
+          <input matInput type="number" min="1" max="20" step="1" [value]="current.settings.target_fps"
+            [disabled]="monitor.pending()" (change)="number($event, current.settings.target_fps, 'target_fps')" />
+        </mat-form-field>
+        <mat-form-field appearance="outline"><mat-label>Rotación para inferencia</mat-label>
+          <mat-select [value]="current.settings.rotation" [disabled]="monitor.pending()"
+            (selectionChange)="monitor.update({ rotation: $event.value })">
+            @for (angle of [0, 90, 180, 270]; track angle) { <mat-option [value]="angle">{{ angle }}°</mat-option> }
+          </mat-select>
+        </mat-form-field>
+        <mat-slide-toggle [checked]="current.settings.mirrored" [disabled]="monitor.pending()"
+          (toggleChange)="monitor.update({ mirrored: !current.settings.mirrored })">Corregir entrada espejada</mat-slide-toggle>
+      </div>
+    </details>
+
+    <dl class="metrics">
+      <div><dt>Manos activas</dt><dd>{{ current.state === 'running' ? monitor.active().length : '—' }}</dd></div>
+      <div><dt>FPS de manos</dt><dd>{{ (current.fps | number:'1.0-1') ?? '—' }}</dd></div>
+      <div><dt>Inferencia</dt><dd>{{ current.inference_ms !== null ? (current.inference_ms | number:'1.0-1') + ' ms' : '—' }}</dd></div>
+      <div><dt>Dispositivo</dt><dd>{{ current.device === 'cpu' ? 'CPU' : '—' }}</dd></div>
+    </dl>
+
+    <div class="details">
+      <section>
+        <h3>Manos y gestos</h3>
+        <ul>
+          @for (hand of current.hands; track hand.hand_track_id) {
+            <li [class.uncertain]="hand.association_status === 'uncertain'">
+              <strong>M{{ hand.hand_track_id }}{{ hand.is_employee ? ' · Empleado' : '' }}</strong>
+              <span>{{ hand.handedness === 'left' ? 'Izquierda' : hand.handedness === 'right' ? 'Derecha' : 'Lado incierto' }}
+                @if (hand.handedness_confidence !== null) { · {{ hand.handedness_confidence | percent:'1.0-0' }} }</span>
+              <span>{{ hand.tracking_status === 'lost' ? 'Fuera de vista' : gestures[hand.gesture] }}
+                @if (hand.gesture_confidence !== null) { · {{ hand.gesture_confidence | percent:'1.0-0' }} }</span>
+              @if (hand.person_track_id !== null) {
+                <span>Persona {{ hand.person_track_id }} · {{ hand.association_confidence | percent:'1.0-0' }}</span>
+              } @else {
+                <span>{{ hand.association_status === 'uncertain' ? 'Asociación incierta' : 'Sin persona asociada' }}</span>
+              }
+            </li>
+          } @empty {
+            @if (current.state === 'running') {
+              <li>No se ven manos en el último fotograma. Mantén la mano completa dentro de la imagen.</li>
+            } @else {
+              <li>Sin fotogramas analizados.</li>
+            }
+          }
+        </ul>
+      </section>
+      <section>
+        <h3>Posibles interacciones</h3>
+        <p>Estimación experimental de proximidad en la imagen.</p>
+        <ul>
+          @for (item of current.interactions; track item.interaction_id) {
+            <li><strong>{{ interactions[item.state] }}</strong>
+              <span>P{{ item.employee_track_id }} (M{{ item.employee_hand_id }}) y P{{ item.other_track_id }} (M{{ item.other_hand_id }})</span>
+              <span>{{ item.started_at | date:'HH:mm:ss' }} @if (item.ended_at) { – {{ item.ended_at | date:'HH:mm:ss' }} }</span>
+            </li>
+          } @empty { <li>Sin interacciones candidatas.</li> }
+        </ul>
+      </section>
+      <section>
+        <h3>Eventos recientes</h3>
+        <ul>
+          @for (event of recent(); track event.event_id) {
+            <li>{{ event.timestamp | date:'HH:mm:ss' }} · {{ eventLabels[event.event_type] }}
+              @if (event.hand_track_id) { · M{{ event.hand_track_id }} }</li>
+          } @empty { <li>Sin eventos.</li> }
+        </ul>
+      </section>
+    </div>
+    @if (current.error) { <p class="error" role="alert">{{ current.error }}</p> }
+  }
+  @if (monitor.saved(); as sample) {
+    <p role="status">Muestra guardada. <a [href]="sample.metadata_url" download>Descargar metadatos JSON</a></p>
+  }
+  @if (monitor.error(); as error) { <p class="error" role="alert">{{ error }}</p> }
+</section>

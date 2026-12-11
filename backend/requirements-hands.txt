@@ -1,0 +1,5 @@
+# Install MediaPipe separately with --no-deps. Its cv2 import is provided by requirements-ai.txt.
+-r requirements-ai.txt
+absl-py>=2,<3
+flatbuffers>=25,<26
+sounddevice>=0.5,<1

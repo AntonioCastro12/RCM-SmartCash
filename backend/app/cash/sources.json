@@ -1,0 +1,75 @@
+[
+  {
+    "id": "banxico",
+    "url": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "license": "Catálogo público; consultar autorización de reproducción con SHCP",
+    "content": "Fichas oficiales de billetes y monedas",
+    "commercial_use": "Sin autorización de reproducción verificada para este proyecto",
+    "import": "metadata_only",
+    "terms": "https://www.banxico.org.mx/marco-normativo/reproduccion-billetes-monedas.html"
+  },
+  {
+    "id": "roboflow-billetes",
+    "url": "https://universe.roboflow.com/deforestarion-index-neurons-and-neural-networks/billetes-mexicanos/dataset/1",
+    "license": "CC BY 4.0 declarada por el publicador",
+    "content": "Dataset de detección, versión 1 declara 345 imágenes",
+    "commercial_use": "La licencia declarada admite uso comercial condicionado a atribución; derechos de las imágenes monetarias sin verificar",
+    "import": "hold"
+  },
+  {
+    "id": "roboflow-pesos",
+    "url": "https://universe.roboflow.com/diegog0477/mexico-pesos-arxnn",
+    "license": "Public Domain declarado por el publicador",
+    "content": "255 imágenes declaradas, clases billete y moneda sin denominaciones",
+    "commercial_use": "Procedencia y derechos subyacentes sin verificar",
+    "import": "hold"
+  },
+  {
+    "id": "roboflow-billetesmxn",
+    "url": "https://universe.roboflow.com/ivonneg/billetesmxn",
+    "license": "Consultar ficha del proyecto; derechos del peso y uso local sin verificar",
+    "content": "Modelo en API y dataset v1 de 120 imágenes, 20, 100 y 200 pesos",
+    "commercial_use": "Pesos descargables y autorización comercial sin verificar",
+    "import": "hold"
+  },
+  {
+    "id": "banknote-net",
+    "url": "https://github.com/microsoft/banknote-net#license-for-dataset-and-model",
+    "license": "CDLA-Permissive-2.0 para los embeddings; pesos Keras no incorporados",
+    "content": "Representaciones numéricas incluye MXN; modelo de embeddings para clasificación, no detector YOLO",
+    "commercial_use": "Sujeto a sus licencias; no contiene imágenes reutilizables para este flujo",
+    "import": "incompatible"
+  },
+  {
+    "id": "omni-vtg",
+    "url": "https://huggingface.co/datasets/zhengmh/OmniVTG-Dataset",
+    "license": "Derechos de los videos de terceros no verificados",
+    "content": "Video MXN con anotaciones temporales y texto, sin cajas de denominaciones",
+    "commercial_use": "Sin verificar",
+    "import": "hold"
+  },
+  {
+    "id": "academic-mxn",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0957417412003958",
+    "license": "Artículo académico; descarga de dataset con permiso comercial no localizada",
+    "content": "Estudio de reconocimiento por color y textura de billetes mexicanos",
+    "commercial_use": "Sin dataset autorizado verificado",
+    "import": "metadata_only"
+  },
+  {
+    "id": "kaggle-search",
+    "url": "https://www.kaggle.com/search?q=Mexican+pesos+banknotes+in%3Adatasets",
+    "license": "Sin dataset pertinente con licencia y procedencia verificadas en la búsqueda",
+    "content": "Búsqueda de imágenes mexicanas etiquetadas",
+    "commercial_use": "Sin verificar",
+    "import": "hold"
+  },
+  {
+    "id": "adjuntos-del-chat",
+    "url": "https://www.banxico.org.mx/banknotes-and-coins/currently-banknotes-and-coins.html",
+    "license": "Origen de las fotografías y autorización específica pendientes",
+    "content": "Seis denominaciones de billete y ocho de moneda; hay ambas caras en $50 y $100 y un collage de $20 C1",
+    "commercial_use": "No verificado. El enlace es el catálogo oficial, no la procedencia de los archivos adjuntos.",
+    "import": "hold"
+  }
+]

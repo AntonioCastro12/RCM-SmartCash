@@ -1,0 +1,27 @@
+header, .controls, .people li, .events li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+header, .people li { justify-content: space-between; }
+header { margin-bottom: 18px; }
+.controls { margin-bottom: 12px; }
+.controls mat-form-field { width: min(100%, 235px); }
+.tracking-metrics, .tracking-details { display: grid; gap: 10px; }
+.tracking-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); margin: 0 0 16px; }
+.tracking-details { grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); }
+.tracking-metrics > div, .tracking-details > section {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+h3 { font-size: 0.98rem; margin: 0 0 10px; }
+dt, .people span, time, .empty { color: var(--muted); font-size: 0.83rem; }
+dd { margin: 2px 0 0; font-weight: 600; }
+ul { margin: 0; padding: 0; list-style: none; max-height: 270px; overflow: auto; }
+li { border-bottom: 1px solid var(--border); padding-block: 8px; }
+li:last-child { border-bottom: 0; }
+.people span { display: block; }
+.error { color: var(--danger); }

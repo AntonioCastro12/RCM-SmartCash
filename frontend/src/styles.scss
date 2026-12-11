@@ -1,0 +1,40 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: dark;
+  @include mat.theme((
+    color: (theme-type: dark, primary: mat.$spring-green-palette),
+    typography: 'Segoe UI',
+    density: 0,
+  ));
+  --sidebar: #111821;
+  --surface: #161f2b;
+  --background: #0d131c;
+  --border: #2b3747;
+  --text: #edf4fb;
+  --muted: #a8b5c5;
+  --accent: #72e3b6;
+  --danger: #ffb3ab;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 400 1rem/1.5 'Segoe UI', system-ui, sans-serif;
+}
+.mat-drawer-container { background: var(--background); color: var(--text); }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.9rem, 4vw, 2.65rem); letter-spacing: -0.045em; line-height: 1.15; }
+h2 { font-size: 1.12rem; font-weight: 650; }
+.page-heading { margin-bottom: 26px; }
+.page-heading p { margin-top: 8px; color: var(--muted); }
+.panel {
+  padding: clamp(16px, 2.4vw, 26px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.panel p { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

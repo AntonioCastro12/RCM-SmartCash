@@ -1,0 +1,5 @@
+-r requirements-dev.txt
+Pillow>=11,<14
+PyYAML>=6,<7
+tesserocr==2.13.0
+filelock>=3.16,<4
